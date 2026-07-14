@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>くくチャレンジ</title>
+<style>
+  :root{
+    --bg1:#FFE066;
+    --bg2:#FF6B9D;
+    --bg3:#4ECDC4;
+    --ink:#2D2A4A;
+    --card:#FFFFFF;
+    --combo:#FF9F1C;
+    --good:#06D6A0;
+    --bad:#FF5D5D;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Helvetica Neue",sans-serif;
+    overflow:hidden;
+    touch-action:manipulation;
+  }
+  body{
+    background:linear-gradient(160deg,var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-size:200% 200%;
+    animation:bgshift 18s ease-in-out infinite;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+  }
+  @keyframes bgshift{
+    0%{background-position:0% 0%;}
+    50%{background-position:100% 100%;}
+    100%{background-position:0% 0%;}
+  }
+  #app{
+    width:100%; max-width:480px; height:100vh; max-height:900px;
+    display:flex; flex-direction:column;
+    position:relative;
+  }
+
+  /* ---------- SCREEN: DAN SELECT ---------- */
+  #selectScreen{
+    flex:1; display:flex; flex-direction:column; align-items:center;
+    padding:24px 16px; overflow-y:auto;
+  }
+  .title{
+    font-size:34px; font-weight:900; color:var(--ink);
+    text-shadow:3px 3px 0 #fff, 5px 5px 0 rgba(0,0,0,0.08);
+    margin:8px 0 4px;
+    letter-spacing:2px;
+  }
+  .subtitle{
+    font-size:15px; color:var(--ink); opacity:0.75; margin-bottom:18px; font-weight:700;
+  }
+  .danGrid, #danGrid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+  }
+  .danBtn{
+    aspect-ratio:1; border:none; border-radius:24px;
+    background:var(--card);
+    box-shadow:0 6px 0 rgba(0,0,0,0.15);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:900; cursor:pointer;
+    transform:translateY(0);
+    transition:transform .08s, box-shadow .08s;
+  }
+  .danBtn:active{
+    transform:translateY(6px);
+    box-shadow:0 0 0 rgba(0,0,0,0.15);
+  }
+  .danBtn .num{font-size:40px; color:var(--ink);}
+  .danBtn .label{font-size:13px; color:var(--ink); opacity:0.6; margin-top:2px;}
+  .danBtn .stars{font-size:14px; margin-top:4px; letter-spacing:2px;}
+  .danColor0{background:#FFD6E8;}
+  .danColor1{background:#C8F4DE;}
+  .danColor2{background:#C9E7FF;}
+  .danColor3{background:#FFF3B0;}
+  .danColor4{background:#E5D4FF;}
+  .danColor5{background:#FFD3B6;}
+  .danColor6{background:#B5F2EA;}
+  .danColor7{background:#FFC9DE;}
+  .danColor8{background:#D4F0A0;}
+
+  /* mode picker buttons */
+  .modeBtn{
+    width:100%; padding:18px 20px; border:none; border-radius:22px;
+    background:#fff; box-shadow:0 6px 0 rgba(0,0,0,0.13);
+    display:flex; align-items:center; gap:14px; cursor:pointer;
+    transform:translateY(0); transition:transform .08s, box-shadow .08s;
+    text-align:left;
+  }
+  .modeBtn:active{ transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,0.13); }
+  .modeBtnIcon{ font-size:36px; }
+  .modeBtnLabel{ font-size:22px; font-weight:900; color:var(--ink); flex:1; }
+  .modeBtnSub{ font-size:12px; color:var(--ink); opacity:0.55; font-weight:700; white-space:nowrap; }
+
+  /* difficulty choice buttons (2 big cards) */
+  .diffBtn{
+    width:100%; padding:22px 20px; border:none; border-radius:22px;
+    background:#fff; box-shadow:0 6px 0 rgba(0,0,0,0.13);
+    display:flex; align-items:center; gap:14px; cursor:pointer;
+    transform:translateY(0); transition:transform .08s, box-shadow .08s;
+    text-align:left;
+  }
+  .diffBtn:active{ transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,0.13); }
+  .diffBtnIcon{ font-size:40px; }
+  .diffBtnLabel{ font-size:20px; font-weight:900; color:var(--ink); flex:1; }
+  .diffBtnSub{ font-size:13px; color:var(--ink); opacity:0.6; font-weight:700; }
+  .diffBtnStars{ font-size:15px; margin-top:3px; letter-spacing:2px; }
+
+  /* ---------- SCREEN: GAME ---------- */
+  #gameScreen{
+    flex:1; display:none; flex-direction:column; padding:14px 16px 20px;
+  }
+  .topBar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:8px;
+  }
+  .backBtn{
+    background:rgba(255,255,255,0.85); border:none; border-radius:14px;
+    padding:8px 14px; font-size:14px; font-weight:800; color:var(--ink);
+    box-shadow:0 3px 0 rgba(0,0,0,0.12);
+  }
+  .progressWrap{
+    flex:1; margin:0 12px;
+    height:14px; border-radius:10px; background:rgba(255,255,255,0.5);
+    overflow:hidden; box-shadow:inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .progressFill{
+    height:100%; width:0%; border-radius:10px;
+    background:linear-gradient(90deg,#06D6A0,#4ECDC4);
+    transition:width .4s ease;
+  }
+  .danBadge{
+    background:var(--card); border-radius:14px; padding:6px 12px;
+    font-weight:900; font-size:16px; color:var(--ink);
+    box-shadow:0 3px 0 rgba(0,0,0,0.12);
+  }
+
+  /* combo meter */
+  #comboWrap{
+    display:flex; justify-content:center; gap:6px; margin:6px 0 2px;
+  }
+  .comboDot{
+    width:18px; height:18px; border-radius:50%;
+    background:rgba(255,255,255,0.45);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,0.6);
+    transition:transform .25s, background .25s;
+  }
+  .comboDot.lit{
+    background:var(--combo);
+    box-shadow:0 0 10px 3px rgba(255,159,28,0.8);
+    transform:scale(1.25);
+  }
+  #comboLabel{
+    text-align:center; font-weight:900; color:#fff; font-size:13px;
+    text-shadow:1px 1px 3px rgba(0,0,0,0.3); min-height:18px; margin-bottom:6px;
+  }
+
+  /* question card */
+  #questionArea{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .timerRing{
+    width:54px; height:54px; margin-bottom:10px; position:relative;
+  }
+  .timerRing svg{ transform:rotate(-90deg); }
+  .timerRing circle{ fill:none; stroke-width:7; }
+  .timerBg{ stroke:rgba(255,255,255,0.4); }
+  .timerFg{ stroke:#fff; stroke-linecap:round; transition:stroke-dasharray .1s linear, stroke .2s; }
+
+  .questionCard{
+    background:var(--card); border-radius:32px;
+    padding:22px 30px; box-shadow:0 10px 0 rgba(0,0,0,0.12);
+    display:flex; align-items:center; gap:14px;
+    font-size:52px; font-weight:900; color:var(--ink);
+    transform:scale(1);
+    transition:transform .25s;
+  }
+  .questionCard.pop{ animation:pop .35s ease; }
+  @keyframes pop{
+    0%{transform:scale(0.7) rotate(-4deg);}
+    60%{transform:scale(1.08) rotate(2deg);}
+    100%{transform:scale(1) rotate(0deg);}
+  }
+  .qnum{ }
+  .qx{ color:var(--combo); }
+  .qeq{ opacity:0.4; font-size:38px;}
+
+  .shakeWrong{ animation:shake .4s; }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-10px);}
+    40%{transform:translateX(10px);}
+    60%{transform:translateX(-6px);}
+    80%{transform:translateX(6px);}
+  }
+
+  #choices{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:14px;
+    width:100%; max-width:360px; margin-top:26px;
+  }
+  .choiceBtn{
+    padding:20px 10px; border:none; border-radius:20px;
+    background:rgba(255,255,255,0.92);
+    font-size:30px; font-weight:900; color:var(--ink);
+    box-shadow:0 6px 0 rgba(0,0,0,0.15);
+    transition:transform .08s, box-shadow .08s, background .2s;
+  }
+  .choiceBtn:active{ transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,0.15); }
+  .choiceBtn.correct{ background:var(--good); color:#fff; }
+  .choiceBtn.wrong{ background:var(--bad); color:#fff; }
+  .choiceBtn.disabled{ pointer-events:none; opacity:0.5; }
+
+  /* feedback flash text */
+  #feedbackFlash{
+    position:absolute; top:38%; left:50%; transform:translate(-50%,-50%) scale(0.5);
+    font-size:46px; font-weight:900; color:#fff;
+    text-shadow:2px 2px 0 rgba(0,0,0,0.25);
+    opacity:0; pointer-events:none;
+  }
+  #feedbackFlash.show{ animation:flashUp .7s ease forwards; }
+  @keyframes flashUp{
+    0%{opacity:0; transform:translate(-50%,-30%) scale(0.4);}
+    25%{opacity:1; transform:translate(-50%,-60%) scale(1.15);}
+    70%{opacity:1; transform:translate(-50%,-70%) scale(1);}
+    100%{opacity:0; transform:translate(-50%,-90%) scale(0.9);}
+  }
+
+  /* big correct-answer circle (○) pop */
+  #correctCircle{
+    position:absolute; top:50%; left:50%;
+    width:200px; height:200px; margin:-100px 0 0 -100px;
+    border-radius:50%;
+    border:14px solid var(--good);
+    opacity:0; pointer-events:none;
+    transform:scale(0.3);
+    z-index:5;
+  }
+  #correctCircle.pop{
+    animation:circlePop 0.55s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  @keyframes circlePop{
+    0%{ opacity:0; transform:scale(0.2); }
+    35%{ opacity:1; transform:scale(1.15); border-color:var(--good); }
+    55%{ transform:scale(0.95); }
+    75%{ opacity:1; transform:scale(1.05); }
+    100%{ opacity:0; transform:scale(1.3); }
+  }
+  #correctCircle.bigCombo{ border-color:var(--combo); }
+
+  /* ---------- CLEAR / FINALE OVERLAY ---------- */
+  #fireworksOverlay{
+    position:fixed; inset:0; background:rgba(20,10,40,0.55);
+    display:none; align-items:center; justify-content:center;
+    z-index:50; flex-direction:column;
+  }
+  #fireworksCanvas{ position:absolute; inset:0; }
+  .finaleCard{
+    position:relative; z-index:2; text-align:center;
+    background:rgba(255,255,255,0.95); border-radius:28px;
+    padding:30px 26px; box-shadow:0 14px 0 rgba(0,0,0,0.2);
+    max-width:320px;
+  }
+  .finaleMascotWrap{
+    position:relative; display:inline-block; width:120px; height:120px;
+    margin-bottom:4px;
+  }
+  .finaleMascot{
+    font-size:90px; display:inline-block;
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:2;
+  }
+  .finaleMascot.dance{ animation:dance .6s ease-in-out infinite; }
+  @keyframes dance{
+    0%,100%{ transform:translate(-50%,-50%) rotate(-12deg) translateY(0); }
+    50%{ transform:translate(-50%,-50%) rotate(12deg) translateY(-14px); }
+  }
+  .equipLayer{
+    position:absolute; left:50%; transform:translateX(-50%);
+    font-size:34px; z-index:3; opacity:0; pointer-events:none;
+  }
+  .equipCrown{ top:-22px; }
+  .equipRibbonL{ left:14%; top:30%; font-size:26px; transform:translateX(-50%) rotate(-18deg); }
+  .equipRibbonR{ left:86%; top:30%; font-size:26px; transform:translateX(-50%) rotate(18deg); }
+  .equipSparkle{ top:-4px; left:50%; font-size:130px; opacity:0; z-index:1; }
+  .rankClear .equipLayer{ display:none; }
+  .rankNoMistake .equipRibbonL,
+  .rankNoMistake .equipRibbonR{ opacity:1; }
+  .rankPerfect .equipCrown,
+  .rankPerfect .equipRibbonL,
+  .rankPerfect .equipRibbonR{ opacity:1; }
+  .rankPerfect .equipSparkle{
+    opacity:0.9; animation:sparkleSpin 3s linear infinite;
+  }
+  @keyframes sparkleSpin{
+    0%{ transform:translateX(-50%) rotate(0deg); }
+    100%{ transform:translateX(-50%) rotate(360deg); }
+  }
+  .rankBadge{
+    display:inline-block; font-size:13px; font-weight:900; letter-spacing:1px;
+    padding:4px 12px; border-radius:12px; margin-bottom:6px;
+  }
+  .rankBadge.clear{ background:#E0E0E0; color:#666; }
+  .rankBadge.noMistake{ background:#CDEFFF; color:#1976A8; }
+  .rankBadge.perfect{ background:linear-gradient(90deg,#FFD93D,#FF9F1C); color:#7A4400; }
+  .finaleTitle{ font-size:26px; font-weight:900; color:var(--ink); margin:6px 0 2px;}
+  .finaleSub{ font-size:15px; color:var(--ink); opacity:0.7; font-weight:700; margin-bottom:18px;}
+  .finaleBtn{
+    background:var(--combo); color:#fff; border:none; border-radius:18px;
+    padding:14px 30px; font-size:18px; font-weight:900;
+    box-shadow:0 5px 0 rgba(0,0,0,0.2);
+  }
+  .finaleBtn:active{ transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,0.2); }
+
+  /* small clear (non-perfect combo) overlay reuses finale but simpler */
+  .simpleClearMascot{ font-size:70px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SELECT SCREEN level 1: mode -->
+  <div id="selectScreen">
+    <div class="title" id="selectTitle">さんすうチャレンジ</div>
+    <div class="subtitle" id="selectSubtitle">もんだいを えらんでね</div>
+
+    <!-- mode picker -->
+    <div id="modePicker" style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px;">
+      <button class="modeBtn" id="modeMul">
+        <span class="modeBtnIcon">✖️</span>
+        <span class="modeBtnLabel">かけ算</span>
+        <span class="modeBtnSub">2のだん〜9のだん</span>
+      </button>
+      <button class="modeBtn" id="modeAdd">
+        <span class="modeBtnIcon">➕</span>
+        <span class="modeBtnLabel">足し算</span>
+        <span class="modeBtnSub">こたえが10より 小さい・大きい</span>
+      </button>
+      <button class="modeBtn" id="modeSub">
+        <span class="modeBtnIcon">➖</span>
+        <span class="modeBtnLabel">引き算</span>
+        <span class="modeBtnSub">こたえが10より 小さい・大きい</span>
+      </button>
+    </div>
+
+    <!-- dan grid (shown after picking かけ算) -->
+    <div id="danGrid" style="display:none;width:100%;max-width:380px;"></div>
+
+    <!-- difficulty grid (shown after picking +/-) -->
+    <div id="diffGrid" style="display:none;flex-direction:column;gap:14px;width:100%;max-width:340px;"></div>
+
+    <button id="backToModeBtn" style="display:none;margin-top:16px;" class="backBtn">← もどる</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen">
+    <div class="topBar">
+      <button class="backBtn" id="backBtn">← もどる</button>
+      <div class="progressWrap"><div class="progressFill" id="progressFill"></div></div>
+      <div class="danBadge" id="danBadge">2のだん</div>
+    </div>
+
+    <div id="comboWrap"></div>
+    <div id="comboLabel"></div>
+
+    <div id="questionArea">
+      <div id="feedbackFlash"></div>
+      <div id="correctCircle"></div>
+      <div class="timerRing">
+        <svg width="54" height="54">
+          <circle class="timerBg" cx="27" cy="27" r="22"></circle>
+          <circle class="timerFg" id="timerFg" cx="27" cy="27" r="22" stroke="#fff" stroke-dasharray="138 138"></circle>
+        </svg>
+      </div>
+      <div class="questionCard" id="questionCard">
+        <span class="qnum" id="qa">2</span>
+        <span class="qx" id="qop">×</span>
+        <span class="qnum" id="qb">1</span>
+        <span class="qeq">=</span>
+        <span class="qnum">?</span>
+      </div>
+      <div id="choices"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FIREWORKS / FINALE OVERLAY -->
+<div id="fireworksOverlay">
+  <canvas id="fireworksCanvas"></canvas>
+  <div class="finaleCard">
+    <div class="rankBadge clear" id="rankBadge">クリア</div>
+    <div class="finaleMascotWrap" id="finaleMascotWrap">
+      <div class="equipLayer equipSparkle" id="equipSparkle">✨</div>
+      <div class="equipLayer equipCrown" id="equipCrown">👑</div>
+      <div class="equipLayer equipRibbonL" id="equipRibbonL">🎀</div>
+      <div class="finaleMascot dance" id="finaleMascot">🐯</div>
+      <div class="equipLayer equipRibbonR" id="equipRibbonR">🎀</div>
+    </div>
+    <div class="finaleTitle" id="finaleTitle">パーフェクト！</div>
+    <div class="finaleSub" id="finaleSub">9もん ぜんぶ コンボ せいこう！</div>
+    <button class="finaleBtn" id="finaleBtn">つぎへ</button>
+  </div>
+</div>
+
+<audio id="sndCorrect" preload="auto"></audio>
+<audio id="sndWrong" preload="auto"></audio>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- AUDIO (WebAudio synthesized, no files needed) ---------------- */
+  let actx = null;
+  function ensureAudio(){
+    if(!actx){
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if(actx.state === "suspended") actx.resume();
+  }
+  // Plays the correct-answer sound. comboLevel (0-8) raises the pitch, adds harmony notes
+  // (richness), AND increases how many times the "ping" repeats (hit count) as combo grows.
+  function playCorrectTone(comboLevel){
+    ensureAudio();
+    const now = actx.currentTime;
+    // Wider, more dramatic pitch staircase across a 1.5 octave range
+    const baseFreqs = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1318.51];
+    const freq = baseFreqs[Math.min(comboLevel, baseFreqs.length-1)];
+
+    function tone(f, type, startOffset, peakGain, dur){
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f, now+startOffset);
+      osc.frequency.exponentialRampToValueAtTime(f*1.4, now+startOffset+0.1);
+      gain.gain.setValueAtTime(0.0001, now+startOffset);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now+startOffset+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now+startOffset+dur);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(now+startOffset); osc.stop(now+startOffset+dur+0.05);
+    }
+
+    // One full "hit" (chord) at a given time offset and pitch multiplier.
+    // Richness (number of stacked harmony notes) still scales with comboLevel.
+    function playHit(t, pitchMul){
+      const f = freq * pitchMul;
+      tone(f, "triangle", t, 0.32, 0.26);
+      if(comboLevel >= 2){
+        tone(f*1.26, "sine", t+0.02, 0.2, 0.28);
+      }
+      if(comboLevel >= 4){
+        tone(f*1.5, "sine", t+0.03, 0.18, 0.3);
+      }
+      if(comboLevel >= 6){
+        tone(f*2, "sine", t+0.045, 0.14, 0.32);
+        tone(f*2.5, "sine", t+0.06, 0.09, 0.28);
+      }
+      if(comboLevel >= 8){
+        tone(f*3, "triangle", t+0.07, 0.09, 0.25);
+      }
+    }
+
+    // Number of repeated "ping" hits scales with combo: combo 1 -> 1 hit, combo 5 -> 5 hits, etc.
+    // Cap so it never gets overwhelming or runs longer than the answer-feedback window.
+    const hitCount = Math.max(1, Math.min(comboLevel, 6));
+    const hitSpacing = 0.1; // seconds between each repeated ping
+    for(let i=0;i<hitCount;i++){
+      // Each successive hit climbs slightly higher in pitch for an exciting "machine-gun" rise
+      const pitchMul = 1 + i*0.06;
+      playHit(i*hitSpacing, pitchMul);
+    }
+  }
+  function playWrongTone(){
+    ensureAudio();
+    const now = actx.currentTime;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now+0.25);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.18, now+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now+0.3);
+    osc.connect(gain); gain.connect(actx.destination);
+    osc.start(now); osc.stop(now+0.3);
+  }
+  function playFanfare(tier){
+    ensureAudio();
+    const now = actx.currentTime;
+
+    function note(f, type, startOffset, peakGain, dur){
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f, now+startOffset);
+      gain.gain.setValueAtTime(0.0001, now+startOffset);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now+startOffset+0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now+startOffset+dur);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(now+startOffset); osc.stop(now+startOffset+dur+0.05);
+    }
+
+    if(tier === "basic"){
+      [523.25, 659.25, 783.99].forEach(function(f,i){
+        note(f, "triangle", i*0.14, 0.28, 0.45);
+      });
+    } else if(tier === "good"){
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach(function(f,i){
+        note(f, "triangle", i*0.12, 0.3, 0.5);
+        note(f*1.5, "sine", i*0.12+0.02, 0.12, 0.45);
+      });
+    } else {
+      const melody = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+      melody.forEach(function(f,i){
+        const t = i*0.13;
+        note(f, "triangle", t, 0.32, 0.55);
+        note(f*1.25, "sine", t+0.02, 0.18, 0.5);
+        note(f*1.5, "sine", t+0.03, 0.16, 0.5);
+        if(i >= 3){
+          note(f*2, "sine", t+0.05, 0.12, 0.45);
+        }
+      });
+      const chordTime = melody.length*0.13 + 0.05;
+      [1046.50, 1318.51, 1567.98, 2093.00].forEach(function(f){
+        note(f, "triangle", chordTime, 0.3, 1.1);
+      });
+      for(let i=0;i<8;i++){
+        note(2000 + Math.random()*1200, "sine", chordTime+0.1+i*0.07, 0.06, 0.5);
+      }
+    }
+  }
+
+  /* ---------------- STATE ---------------- */
+  const TIME_LIMIT = 5000; // ms, combo window
+  // currentMode: "mul" | "add" | "sub"
+  // currentDifficulty: for mul = dan number (2-9); for add/sub = "easy"(<10) | "hard"(>=10)
+  let currentMode = "mul";
+  let currentDifficulty = 2;
+  let currentQuestions = []; // array of {a, b, op, answer} for the current session
+  let currentIndex = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let mistakeCount = 0;
+  let questionStartTime = 0;
+  let timerInterval = null;
+  let answering = false;
+  const TOTAL_QUESTIONS_MUL = 9;
+  const TOTAL_QUESTIONS_ADDUB = 6;
+
+  const MASCOTS = ["🐯","🐰","🐼","🦁","🐸","🐵","🐶","🐱","🦊"];
+  const RANK = { CLEAR:0, NO_MISTAKE:1, PERFECT:2 };
+
+  /* ---------------- localStorage progress ---------------- */
+  const STORAGE_KEY = "kukuChallengeProgress_v3";
+  function progressKey(mode, difficulty){ return mode + "_" + difficulty; }
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveProgress(mode, difficulty, rank){
+    const data = loadProgress();
+    const k = progressKey(mode, difficulty);
+    data[k] = Math.max(data[k] !== undefined ? data[k] : -1, rank);
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+  }
+  function getRank(mode, difficulty){
+    const data = loadProgress();
+    const v = data[progressKey(mode, difficulty)];
+    return v !== undefined ? v : -1;
+  }
+  function starsForRank(rank){
+    if(rank === RANK.PERFECT) return 3;
+    if(rank === RANK.NO_MISTAKE) return 2;
+    if(rank === RANK.CLEAR) return 1;
+    return 0;
+  }
+
+  /* ---------------- QUESTION GENERATION ---------------- */
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  function buildMulQuestions(dan){
+    // ×1..×9 in order
+    const q = [];
+    for(let m=1;m<=9;m++){
+      q.push({a:dan, b:m, op:"×", answer:dan*m});
+    }
+    return q;
+  }
+
+  function buildAddQuestions(difficulty){
+    // pick 6 questions from the valid pool, no repeats
+    const pool = [];
+    for(let a=1;a<=9;a++){
+      for(let b=1;b<=9;b++){
+        const s = a+b;
+        if(difficulty === "easy" && s < 10) pool.push({a,b,op:"+",answer:s});
+        if(difficulty === "hard" && s >= 10) pool.push({a,b,op:"+",answer:s});
+      }
+    }
+    return shuffle(pool).slice(0, 6);
+  }
+
+  function buildSubQuestions(difficulty){
+    const pool = [];
+    if(difficulty === "easy"){
+      // minuend 2..18, answer 1..9
+      for(let ans=1;ans<=9;ans++){
+        for(let b=1;b<=9;b++){
+          const a = ans + b;
+          if(a <= 18) pool.push({a,b,op:"−",answer:ans});
+        }
+      }
+    } else {
+      // answer >= 10: minuend 11..18, subtrahend 1..8, answer >= 10
+      for(let a=11;a<=18;a++){
+        for(let b=1;b<a&&b<=8;b++){
+          const ans = a-b;
+          if(ans >= 10) pool.push({a,b,op:"−",answer:ans});
+        }
+      }
+    }
+    return shuffle(pool).slice(0, 6);
+  }
+
+  /* ---------------- SELECT SCREEN ---------------- */
+  const selectScreen = document.getElementById("selectScreen");
+  const selectTitle = document.getElementById("selectTitle");
+  const selectSubtitle = document.getElementById("selectSubtitle");
+  const modePicker = document.getElementById("modePicker");
+  const danGrid = document.getElementById("danGrid");
+  const diffGrid = document.getElementById("diffGrid");
+  const backToModeBtn = document.getElementById("backToModeBtn");
+
+  function showModeScreen(){
+    selectTitle.textContent = "さんすうチャレンジ";
+    selectSubtitle.textContent = "もんだいを えらんでね";
+    modePicker.style.display = "flex";
+    danGrid.style.display = "none";
+    diffGrid.style.display = "none";
+    backToModeBtn.style.display = "none";
+  }
+
+  function showDanScreen(){
+    selectTitle.textContent = "かけ算";
+    selectSubtitle.textContent = "だんを えらんでね";
+    modePicker.style.display = "none";
+    danGrid.style.display = "grid";
+    diffGrid.style.display = "none";
+    backToModeBtn.style.display = "inline-block";
+    renderDanGrid();
+  }
+
+  function showDiffScreen(mode){
+    selectTitle.textContent = mode === "add" ? "足し算" : "引き算";
+    selectSubtitle.textContent = "むずかしさを えらんでね";
+    modePicker.style.display = "none";
+    danGrid.style.display = "none";
+    diffGrid.style.display = "flex";
+    backToModeBtn.style.display = "inline-block";
+    renderDiffGrid(mode);
+  }
+
+  function renderDanGrid(){
+    danGrid.innerHTML = "";
+    for(let d=2;d<=9;d++){
+      const btn = document.createElement("button");
+      btn.className = "danBtn danColor" + (d % 9);
+      const rank = getRank("mul", d);
+      const stars = starsForRank(rank);
+      btn.innerHTML =
+        '<div class="num">'+d+'</div>' +
+        '<div class="label">のだん</div>' +
+        '<div class="stars">'+"★".repeat(stars)+"☆".repeat(3-stars)+'</div>';
+      btn.addEventListener("click", function(){
+        ensureAudio();
+        startSession("mul", d);
+      });
+      danGrid.appendChild(btn);
+    }
+  }
+
+  function renderDiffGrid(mode){
+    diffGrid.innerHTML = "";
+    const diffs = [
+      { key:"easy", icon:"🌱", label:"かんたん", sub: mode==="add" ? "こたえが 10より小さい" : "こたえが 10より小さい", bg:"#C8F4DE" },
+      { key:"hard", icon:"🔥", label:"むずかしい", sub: mode==="add" ? "こたえが 10より大きい" : "こたえが 10より大きい", bg:"#FFD6E8" }
+    ];
+    diffs.forEach(function(d){
+      const btn = document.createElement("button");
+      btn.className = "diffBtn";
+      btn.style.background = d.bg;
+      const rank = getRank(mode, d.key);
+      const stars = starsForRank(rank);
+      btn.innerHTML =
+        '<span class="diffBtnIcon">'+d.icon+'</span>' +
+        '<div style="flex:1">' +
+          '<div class="diffBtnLabel">'+d.label+'</div>' +
+          '<div class="diffBtnSub">'+d.sub+'</div>' +
+          '<div class="diffBtnStars">'+"★".repeat(stars)+"☆".repeat(3-stars)+'</div>' +
+        '</div>';
+      btn.addEventListener("click", function(){
+        ensureAudio();
+        startSession(mode, d.key);
+      });
+      diffGrid.appendChild(btn);
+    });
+  }
+
+  document.getElementById("modeMul").addEventListener("click", function(){ ensureAudio(); showDanScreen(); });
+  document.getElementById("modeAdd").addEventListener("click", function(){ ensureAudio(); showDiffScreen("add"); });
+  document.getElementById("modeSub").addEventListener("click", function(){ ensureAudio(); showDiffScreen("sub"); });
+  backToModeBtn.addEventListener("click", function(){ showModeScreen(); });
+
+  /* ---------------- SCREEN SWITCH ---------------- */
+  const gameScreen = document.getElementById("gameScreen");
+  document.getElementById("backBtn").addEventListener("click", function(){
+    stopTimer();
+    gameScreen.style.display = "none";
+    selectScreen.style.display = "flex";
+    if(currentMode === "mul") showDanScreen();
+    else showDiffScreen(currentMode);
+  });
+
+  function startSession(mode, difficulty){
+    currentMode = mode;
+    currentDifficulty = difficulty;
+    currentIndex = 0;
+    combo = 0;
+    maxCombo = 0;
+    mistakeCount = 0;
+
+    if(mode === "mul"){
+      currentQuestions = buildMulQuestions(difficulty);
+    } else if(mode === "add"){
+      currentQuestions = buildAddQuestions(difficulty);
+    } else {
+      currentQuestions = buildSubQuestions(difficulty);
+    }
+
+    const totalQ = currentQuestions.length;
+    // badge label
+    let badgeText;
+    if(mode === "mul") badgeText = difficulty + "のだん";
+    else if(mode === "add") badgeText = difficulty === "easy" ? "足し算 かんたん" : "足し算 むずかしい";
+    else badgeText = difficulty === "easy" ? "引き算 かんたん" : "引き算 むずかしい";
+    document.getElementById("danBadge").textContent = badgeText;
+
+    selectScreen.style.display = "none";
+    gameScreen.style.display = "flex";
+    buildComboDots(totalQ);
+    showQuestion();
+  }
+
+  /* ---------------- COMBO DOTS ---------------- */
+  const comboWrap = document.getElementById("comboWrap");
+  const comboLabel = document.getElementById("comboLabel");
+  let totalDots = 9;
+  function buildComboDots(count){
+    totalDots = count || 9;
+    comboWrap.innerHTML = "";
+    for(let i=0;i<totalDots;i++){
+      const dot = document.createElement("div");
+      dot.className = "comboDot";
+      comboWrap.appendChild(dot);
+    }
+    updateComboDisplay();
+  }
+  function updateComboDisplay(){
+    const dots = comboWrap.querySelectorAll(".comboDot");
+    dots.forEach(function(dot,i){ dot.classList.toggle("lit", i < combo); });
+    comboLabel.textContent = combo === 0 ? "" : "コンボ ×" + combo + "！";
+  }
+
+  /* ---------------- QUESTION FLOW ---------------- */
+  const questionCard = document.getElementById("questionCard");
+  const qa = document.getElementById("qa");
+  const qb = document.getElementById("qb");
+  const choicesEl = document.getElementById("choices");
+  const progressFill = document.getElementById("progressFill");
+  const timerFg = document.getElementById("timerFg");
+  const feedbackFlash = document.getElementById("feedbackFlash");
+  const correctCircle = document.getElementById("correctCircle");
+
+  // qx span shows ×, +, − depending on mode
+  const qxSpan = document.getElementById("qop");
+
+  const CIRC = 2 * Math.PI * 22;
+
+  function showQuestion(){
+    answering = true;
+    const q = currentQuestions[currentIndex];
+    qa.textContent = q.a;
+    qxSpan.textContent = q.op;
+    qb.textContent = q.b;
+    const answer = q.answer;
+
+    const total = currentQuestions.length;
+    progressFill.style.width = (currentIndex / total * 100) + "%";
+
+    choicesEl.innerHTML = "";
+    buildChoices(answer).forEach(function(val){
+      const btn = document.createElement("button");
+      btn.className = "choiceBtn";
+      btn.textContent = val;
+      btn.addEventListener("click", function(){ handleAnswer(val, answer, btn); });
+      choicesEl.appendChild(btn);
+    });
+
+    questionCard.classList.remove("pop");
+    void questionCard.offsetWidth;
+    questionCard.classList.add("pop");
+    startTimer();
+  }
+
+  function buildChoices(answer){
+    const set = new Set([answer]);
+    // Distractors: nearby values that are plausible but wrong
+    const candidates = [
+      answer+1, answer-1, answer+2, answer-2,
+      answer+3, answer-3, answer+5, answer-5,
+      answer+10, answer-10
+    ].filter(function(v){ return v > 0 && v !== answer; });
+    shuffle(candidates);
+    for(const v of candidates){
+      if(set.size >= 4) break;
+      set.add(v);
+    }
+    // fallback
+    let filler = 1;
+    while(set.size < 4){ if(!set.has(answer+filler)) set.add(answer+filler); filler++; }
+    return shuffle(Array.from(set));
+  }
+
+  function startTimer(){
+    questionStartTime = Date.now();
+    stopTimer();
+    timerFg.setAttribute("stroke-dasharray", CIRC + " " + CIRC);
+    timerFg.style.stroke = "#ffffff";
+    timerInterval = setInterval(function(){
+      const elapsed = Date.now() - questionStartTime;
+      const remainRatio = Math.max(0, 1 - elapsed / TIME_LIMIT);
+      const dashLen = CIRC * remainRatio;
+      timerFg.setAttribute("stroke-dasharray", dashLen + " " + CIRC);
+      if(remainRatio < 0.25){
+        timerFg.style.stroke = "#FF5D5D";
+      } else if(remainRatio < 0.55){
+        timerFg.style.stroke = "#FF9F1C";
+      }
+      if(elapsed >= TIME_LIMIT){
+        stopTimer(); // time's up; combo will break on next correct answer check, but keep waiting for the answer
+      }
+    }, 50);
+  }
+  function stopTimer(){
+    if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function flashText(text, color){
+    feedbackFlash.textContent = text;
+    feedbackFlash.style.color = color;
+    feedbackFlash.classList.remove("show");
+    void feedbackFlash.offsetWidth;
+    feedbackFlash.classList.add("show");
+  }
+
+  function showCorrectCircle(big){
+    correctCircle.classList.remove("pop","bigCombo");
+    void correctCircle.offsetWidth; // restart animation
+    correctCircle.classList.toggle("bigCombo", !!big);
+    correctCircle.classList.add("pop");
+  }
+
+  function handleAnswer(selected, answer, btnEl){
+    if(!answering) return;
+    const elapsed = Date.now() - questionStartTime;
+    answering = false;
+    stopTimer();
+
+    const allBtns = choicesEl.querySelectorAll(".choiceBtn");
+    allBtns.forEach(function(b){ b.classList.add("disabled"); });
+
+    if(selected === answer){
+      btnEl.classList.add("correct");
+      const withinTime = elapsed <= TIME_LIMIT;
+      if(withinTime){
+        combo++;
+        if(combo > maxCombo) maxCombo = combo;
+      } else {
+        combo = 0; // combo breaks if too slow, but it's still correct
+      }
+      updateComboDisplay();
+      playCorrectTone(combo);
+      showCorrectCircle(combo >= 5);
+
+      if(withinTime){
+        flashText(combo>=5 ? "すごい！" : "せいかい！", "#06D6A0");
+      } else {
+        flashText("せいかい！", "#4ECDC4");
+      }
+
+      const hitCount = Math.max(1, Math.min(combo, 6));
+      const nextDelay = 650 + hitCount*70;
+
+      setTimeout(function(){
+        currentIndex++;
+        if(currentIndex >= currentQuestions.length){
+          finishSession();
+        } else {
+          answering = true;
+          showQuestion();
+        }
+      }, nextDelay);
+
+    } else {
+      btnEl.classList.add("wrong");
+      // reveal correct answer
+      allBtns.forEach(function(b){
+        if(Number(b.textContent) === answer){
+          b.classList.add("correct");
+        }
+      });
+      combo = 0;
+      mistakeCount++;
+      updateComboDisplay();
+      playWrongTone();
+      questionCard.classList.add("shakeWrong");
+      flashText("もういちど！", "#FF5D5D");
+
+      setTimeout(function(){
+        questionCard.classList.remove("shakeWrong");
+        answering = true;
+        showQuestion(); // retry same question (currentIndex unchanged)
+      }, 1100);
+    }
+  }
+
+  /* ---------------- FINISH DAN ---------------- */
+  const fireworksOverlay = document.getElementById("fireworksOverlay");
+  const finaleMascotWrap = document.getElementById("finaleMascotWrap");
+  const finaleMascot = document.getElementById("finaleMascot");
+  const finaleTitle = document.getElementById("finaleTitle");
+  const finaleSub = document.getElementById("finaleSub");
+  const finaleBtn = document.getElementById("finaleBtn");
+  const rankBadge = document.getElementById("rankBadge");
+
+  function finishSession(){
+    progressFill.style.width = "100%";
+    const total = currentQuestions.length;
+
+    let rank;
+    if(mistakeCount === 0 && maxCombo >= total){
+      rank = RANK.PERFECT;
+    } else if(mistakeCount === 0){
+      rank = RANK.NO_MISTAKE;
+    } else {
+      rank = RANK.CLEAR;
+    }
+    saveProgress(currentMode, currentDifficulty, rank);
+
+    // pick mascot based on mode
+    const mascotIndex = currentMode === "mul"
+      ? (typeof currentDifficulty === "number" ? currentDifficulty - 2 : 0)
+      : currentMode === "add" ? 0 : 1;
+    finaleMascot.textContent = MASCOTS[mascotIndex % MASCOTS.length];
+    finaleMascotWrap.classList.remove("rankClear","rankNoMistake","rankPerfect");
+
+    if(rank === RANK.PERFECT){
+      finaleMascotWrap.classList.add("rankPerfect");
+      rankBadge.textContent = "パーフェクト";
+      rankBadge.className = "rankBadge perfect";
+      finaleTitle.textContent = "パーフェクト！！";
+      finaleSub.textContent = "9もん ぜんぶ コンボ せいこう！";
+      finaleMascot.classList.add("dance");
+      launchFireworks("perfect");
+      playFanfare("perfect");
+    } else if(rank === RANK.NO_MISTAKE){
+      finaleMascotWrap.classList.add("rankNoMistake");
+      rankBadge.textContent = "ノーミス";
+      rankBadge.className = "rankBadge noMistake";
+      finaleTitle.textContent = "ノーミス クリア！";
+      finaleSub.textContent = "1回も まちがえなかったね！";
+      finaleMascot.classList.add("dance");
+      launchFireworks("good");
+      playFanfare("good");
+    } else {
+      finaleMascotWrap.classList.add("rankClear");
+      rankBadge.textContent = "クリア";
+      rankBadge.className = "rankBadge clear";
+      finaleTitle.textContent = "クリア！";
+      finaleSub.textContent = currentDan + "のだん、よくがんばったね！";
+      finaleMascot.classList.remove("dance");
+      launchFireworks("basic");
+      playFanfare("basic");
+    }
+    fireworksOverlay.style.display = "flex";
+  }
+
+  finaleBtn.addEventListener("click", function(){
+    fireworksOverlay.style.display = "none";
+    stopFireworks();
+    gameScreen.style.display = "none";
+    selectScreen.style.display = "flex";
+    if(currentMode === "mul") showDanScreen();
+    else showDiffScreen(currentMode);
+  });
+
+  /* ---------------- FIREWORKS CANVAS ---------------- */
+  const canvas = document.getElementById("fireworksCanvas");
+  const ctx = canvas.getContext("2d");
+  let fwParticles = [];
+  let confetti = [];
+  let fwAnimId = null;
+  let fwRunning = false;
+  let flashAlpha = 0;
+
+  function resizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  const FW_COLORS = ["#FF6B9D","#FFD93D","#4ECDC4","#06D6A0","#FF9F1C","#C77DFF","#FFFFFF","#FF3CAC"];
+
+  function spawnBurst(x, y, scale){
+    // scale: 1 = small/basic, 1.6 = good, 2.2 = perfect (denser, bigger, longer-lived)
+    const count = Math.round(22 * scale);
+    for(let i=0;i<count;i++){
+      const angle = (Math.PI*2*i)/count + Math.random()*0.25;
+      const speed = (1.8*scale) + Math.random()*(2.2*scale);
+      fwParticles.push({
+        x:x, y:y,
+        vx:Math.cos(angle)*speed,
+        vy:Math.sin(angle)*speed,
+        life:1,
+        decay:0.010 + Math.random()*0.01,
+        color:FW_COLORS[Math.floor(Math.random()*FW_COLORS.length)],
+        size:(1.6*scale)+Math.random()*2*scale
+      });
+    }
+  }
+
+  function spawnConfettiBurst(count){
+    for(let i=0;i<count;i++){
+      confetti.push({
+        x: Math.random()*canvas.width,
+        y: -20 - Math.random()*100,
+        vx: (Math.random()-0.5)*2,
+        vy: 1.5 + Math.random()*2.5,
+        rot: Math.random()*Math.PI*2,
+        vrot: (Math.random()-0.5)*0.3,
+        size: 6 + Math.random()*7,
+        color: FW_COLORS[Math.floor(Math.random()*FW_COLORS.length)],
+        life: 1,
+        decay: 0.003 + Math.random()*0.003
+      });
+    }
+  }
+
+  function fwLoop(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    if(flashAlpha > 0){
+      ctx.fillStyle = "rgba(255,255,255," + flashAlpha + ")";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      flashAlpha -= 0.04;
+    }
+
+    fwParticles.forEach(function(p){
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.035; // gravity
+      p.life -= p.decay;
+      ctx.globalAlpha = Math.max(p.life,0);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    fwParticles = fwParticles.filter(function(p){ return p.life > 0; });
+
+    confetti.forEach(function(c){
+      c.x += c.vx; c.y += c.vy; c.rot += c.vrot;
+      c.life -= c.decay;
+      ctx.save();
+      ctx.globalAlpha = Math.max(c.life,0);
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-c.size/2, -c.size/4, c.size, c.size/2);
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+    confetti = confetti.filter(function(c){ return c.life > 0 && c.y < canvas.height+40; });
+
+    if(fwRunning){
+      fwAnimId = requestAnimationFrame(fwLoop);
+    }
+  }
+
+  let fwBurstTimer = null;
+  let fwConfettiTimer = null;
+
+  function launchFireworks(tier){
+    fwRunning = true;
+    fwParticles = [];
+    confetti = [];
+    if(fwAnimId) cancelAnimationFrame(fwAnimId);
+    fwLoop();
+
+    let scale, maxBursts, intervalMs, withConfetti, withFlash;
+    if(tier === "perfect"){
+      scale = 2.2; maxBursts = 16; intervalMs = 320; withConfetti = true; withFlash = true;
+    } else if(tier === "good"){
+      scale = 1.5; maxBursts = 6; intervalMs = 480; withConfetti = true; withFlash = false;
+    } else {
+      scale = 1.0; maxBursts = 3; intervalMs = 600; withConfetti = false; withFlash = false;
+    }
+
+    function randomBurst(){
+      const x = canvas.width * (0.15 + Math.random()*0.7);
+      const y = canvas.height * (0.12 + Math.random()*0.38);
+      spawnBurst(x, y, scale);
+    }
+
+    if(withFlash){ flashAlpha = 0.55; }
+    randomBurst();
+    let bursts = 1;
+    fwBurstTimer = setInterval(function(){
+      randomBurst();
+      bursts++;
+      if(bursts === Math.round(maxBursts/2) && tier === "perfect"){
+        flashAlpha = 0.35; // second flash mid-show for extra drama
+      }
+      if(bursts >= maxBursts){
+        clearInterval(fwBurstTimer);
+      }
+    }, intervalMs);
+
+    if(withConfetti){
+      spawnConfettiBurst(tier === "perfect" ? 90 : 45);
+      if(tier === "perfect"){
+        fwConfettiTimer = setInterval(function(){
+          spawnConfettiBurst(40);
+        }, 900);
+      }
+    }
+  }
+  function stopFireworks(){
+    fwRunning = false;
+    flashAlpha = 0;
+    if(fwAnimId) cancelAnimationFrame(fwAnimId);
+    if(fwBurstTimer) clearInterval(fwBurstTimer);
+    if(fwConfettiTimer) clearInterval(fwConfettiTimer);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    fwParticles = [];
+    confetti = [];
+  }
+
+  /* ---------------- INIT ---------------- */
+  showModeScreen();
+
+})();
+</script>
+</body>
+</html>
